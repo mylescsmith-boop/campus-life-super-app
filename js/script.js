@@ -1,0 +1,23 @@
+const events = [
+  {title:"Campus Welcome Meetup",date:"Today",time:"4:00 PM",place:"Student Center",category:"Social",description:"Meet other students and connect with campus groups."},
+  {title:"Abbey Basketball Game",date:"This week",time:"7:00 PM",place:"Athletic Center",category:"Sports",description:"Come support the team and enjoy a night of basketball."},
+  {title:"Study Break Social",date:"This week",time:"6:30 PM",place:"Library Lawn",category:"Campus",description:"Take a break, meet classmates, and recharge."},
+  {title:"Student Organization Fair",date:"This week",time:"12:00 PM",place:"Campus Green",category:"Social",description:"Explore student clubs and find ways to get involved."}
+];
+const dining = [
+  {name:"Abbey Café",hours:"8:00 AM – 6:00 PM",status:"Hours are sample information",menu:"Coffee, sandwiches, and snacks"},
+  {name:"Campus Dining Hall",hours:"7:00 AM – 8:00 PM",status:"Hours are sample information",menu:"Daily meals and dining options"},
+  {name:"Student Center Grill",hours:"11:00 AM – 9:00 PM",status:"Hours are sample information",menu:"Grill favorites and quick meals"}
+];
+function eventMarkup(item){return `<div class="col-md-6"><article class="event-card"><div class="event-date">${item.date} · ${item.category}</div><h3 class="mt-2">${item.title}</h3><p>${item.description}</p><div class="small fw-semibold">${item.time} · ${item.place}</div></article></div>`;}
+function diningMarkup(item){return `<div class="col-md-6"><article class="dining-card h-100"><div class="d-flex justify-content-between gap-2 align-items-start"><h3>${item.name}</h3><span class="status">Sample</span></div><p><strong>Hours:</strong> ${item.hours}</p><p>${item.menu}</p><small class="text-secondary">${item.status}</small></article></div>`;}
+const homeEvents=document.querySelector("#homeEvents"); if(homeEvents) homeEvents.innerHTML=events.slice(0,2).map(eventMarkup).join("");
+const homeDining=document.querySelector("#homeDining"); if(homeDining) homeDining.innerHTML=dining.slice(0,3).map(diningMarkup).join("");
+const eventList=document.querySelector("#eventList");
+function renderEvents(){if(!eventList)return;const q=(document.querySelector("#eventSearch")?.value||"").toLowerCase();const f=document.querySelector("#eventFilter")?.value||"all";const filtered=events.filter(e=>(f==="all"||e.date===f||e.category===f)&&`${e.title} ${e.place} ${e.category} ${e.description}`.toLowerCase().includes(q));eventList.innerHTML=filtered.length?filtered.map(eventMarkup).join(""):'<div class="col-12"><div class="info-card">No events match your search. Try another word or filter.</div></div>';const count=document.querySelector("#eventCount");if(count)count.textContent=`${filtered.length} events`;}
+if(eventList){renderEvents();document.querySelector("#eventSearch").addEventListener("input",renderEvents);document.querySelector("#eventFilter").addEventListener("change",renderEvents);}
+const diningList=document.querySelector("#diningList");if(diningList){const renderDining=()=>{const q=document.querySelector("#diningSearch").value.toLowerCase();const filtered=dining.filter(d=>`${d.name} ${d.menu}`.toLowerCase().includes(q));diningList.innerHTML=filtered.length?filtered.map(d=>`<article class="dining-card"><div class="d-flex justify-content-between gap-2"><h3>${d.name}</h3><span class="status">Sample</span></div><p><strong>Hours:</strong> ${d.hours}</p><p>${d.menu}</p><small class="text-secondary">Hours are placeholders, not live dining data.</small></article>`).join(""):'<p class="text-secondary">No dining locations found.</p>';};renderDining();document.querySelector("#diningSearch").addEventListener("input",renderDining);}
+const buildingResult=document.querySelector("#buildingResult");
+function showBuilding(name){if(buildingResult)buildingResult.textContent=`${name}: This is a sample map location. Live directions are not connected yet.`;}
+document.querySelectorAll(".map-pin").forEach(pin=>pin.addEventListener("click",()=>showBuilding(pin.dataset.building)));
+const findButton=document.querySelector("#findBuilding");if(findButton)findButton.addEventListener("click",()=>{const q=document.querySelector("#buildingSearch").value.trim().toLowerCase();const match=["Library","Student Center","Athletic Center"].find(n=>n.toLowerCase().includes(q));if(match)showBuilding(match);else if(buildingResult)buildingResult.textContent="Building not found. Try Library, Student Center, or Athletic Center.";});
